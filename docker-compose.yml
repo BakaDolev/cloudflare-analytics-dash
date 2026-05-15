@@ -1,0 +1,14 @@
+services:
+  cloudflare-analytics-dash:
+    build: .
+    container_name: cloudflare-analytics-dash
+    ports:
+      - "8070:8070"
+    env_file:
+      - .env
+    volumes:
+      - cloudflare-analytics-dash-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  cloudflare-analytics-dash-data:

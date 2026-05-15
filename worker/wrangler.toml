@@ -1,0 +1,16 @@
+name = "cloudflare-analytics-dash-worker"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+routes = [
+  { pattern = "example.com/*", zone_id = "your_zone_id_here" },
+  { pattern = "*.example.com/*", zone_id = "your_zone_id_here" },
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cloudflare-analytics-dash-uniques"
+database_id = "your_database_id_here"
+
+# WORKER_SECRET is set via: wrangler secret put WORKER_SECRET
+# Do NOT put it in this file

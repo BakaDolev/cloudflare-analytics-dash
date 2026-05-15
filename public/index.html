@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloudflare Analytics Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="aurora-blobs"></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo">
+          <span class="logo-icon">&#9672;</span>
+          <span class="logo-text">CLOUDFLARE ANALYTICS</span>
+        </div>
+        <span class="logo-sub">TELEMETRY &middot; YOUR SITE</span>
+      </div>
+      <div class="topbar-right">
+        <div class="live-indicator" id="auto-refresh-status" title="Auto-refreshes this view in the background">
+          <span class="live-dot"></span>
+          <span class="live-label">AUTO 30S</span>
+        </div>
+        <div class="date-pills" id="date-pills">
+          <button class="date-pill" data-days="1">24H</button>
+          <button class="date-pill" data-days="3">3D</button>
+          <button class="date-pill active" data-days="7">7D</button>
+          <button class="date-pill" data-days="30">30D</button>
+          <button class="date-pill" data-range="all">ALL</button>
+          <button class="date-pill" data-range="custom">CUSTOM</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="custom-range hidden" id="custom-range">
+      <div class="custom-range-panel">
+        <label class="date-field">
+          <span>START</span>
+          <input type="date" id="custom-start">
+        </label>
+        <label class="date-field">
+          <span>END</span>
+          <input type="date" id="custom-end">
+        </label>
+        <div class="custom-range-actions">
+          <button class="custom-clear" id="custom-clear" type="button">Clear</button>
+          <button class="custom-apply" id="custom-apply" type="button">Apply</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sites-strip" id="sites-strip">
+      <button class="site-card active" data-host="">
+        <span class="site-name">all sites</span>
+        <span class="site-visits" data-counter>&mdash;</span>
+        <span class="site-visits-label">visitors</span>
+        <div class="site-glow"></div>
+      </button>
+    </section>
+
+    <div id="error-banner" class="error-banner hidden"></div>
+
+    <section class="kpi-row">
+      <div class="kpi-card kpi--cyan">
+        <div class="kpi-header">
+          <span class="kpi-icon">&#9673;</span>
+          <span class="kpi-label" id="visitors-label">UNIQUE VISITORS</span>
+          <div class="kpi-spark" id="kpi-spark-visitors"></div>
+        </div>
+        <span class="kpi-value" id="kpi-visitors" data-counter>&mdash;</span>
+        <div class="kpi-glow" style="background: var(--cyan)"></div>
+      </div>
+      <div class="kpi-card kpi--amber">
+        <div class="kpi-header">
+          <span class="kpi-icon">&#9678;</span>
+          <span class="kpi-label">PAGE VIEWS</span>
+          <div class="kpi-spark" id="kpi-spark-pageviews"></div>
+        </div>
+        <span class="kpi-value" id="kpi-pageviews" data-counter>&mdash;</span>
+        <div class="kpi-glow" style="background: var(--amber)"></div>
+      </div>
+      <div class="kpi-card kpi--indigo">
+        <div class="kpi-header">
+          <span class="kpi-icon">&#11041;</span>
+          <span class="kpi-label">REQUESTS</span>
+          <div class="kpi-spark" id="kpi-spark-requests"></div>
+        </div>
+        <span class="kpi-value" id="kpi-requests" data-counter>&mdash;</span>
+        <div class="kpi-glow" style="background: var(--indigo)"></div>
+      </div>
+      <div class="kpi-card kpi--rose">
+        <div class="kpi-header">
+          <span class="kpi-icon">&#9636;</span>
+          <span class="kpi-label">BANDWIDTH</span>
+          <div class="kpi-spark" id="kpi-spark-bandwidth"></div>
+        </div>
+        <span class="kpi-value" id="kpi-bandwidth">&mdash;</span>
+        <div class="kpi-glow" style="background: var(--rose)"></div>
+      </div>
+    </section>
+
+    <section class="panel-row panel-row--wide">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">TRAFFIC OVERVIEW</span>
+          <span class="panel-badge" id="granularity-badge">DAILY</span>
+        </div>
+        <div class="chart-wrap chart-wrap--tall">
+          <canvas id="timeseries-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="breakdown-bar">
+      <span class="breakdown-label">COUNTRIES & DEVICES</span>
+      <div class="metric-toggle" id="breakdown-metric-toggle" role="group" aria-label="Country and device metric">
+        <button class="metric-toggle-btn active" data-metric="visitors" type="button">Visitors</button>
+        <button class="metric-toggle-btn" data-metric="visits" type="button">Visits</button>
+      </div>
+    </section>
+
+    <section class="panel-row panel-row--split">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">DEVICES</span>
+          <span class="panel-badge" id="devices-metric-badge">VISITORS</span>
+        </div>
+        <div class="chart-wrap chart-wrap--square">
+          <div id="devices-chart" class="device-radial-wrap"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">TOP COUNTRIES</span>
+          <span class="panel-badge" id="countries-metric-badge">VISITORS</span>
+        </div>
+        <div class="chart-wrap chart-wrap--square">
+          <canvas id="countries-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-row panel-row--split">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">BROWSERS</span>
+          <span class="panel-badge">PAGE VIEWS</span>
+        </div>
+        <div class="chart-wrap chart-wrap--square">
+          <canvas id="browsers-chart"></canvas>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">OPERATING SYSTEMS</span>
+          <span class="panel-badge">PAGE VIEWS</span>
+        </div>
+        <div class="chart-wrap chart-wrap--square">
+          <canvas id="os-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-row panel-row--wide">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">TOP PAGES</span>
+        </div>
+        <div class="table-wrap">
+          <table id="top-pages-table">
+            <thead>
+              <tr>
+                <th class="th-rank">#</th>
+                <th class="th-path">PATH</th>
+                <th class="th-num">PAGE VIEWS</th>
+                <th class="th-num">REQUESTS</th>
+                <th class="th-bar"></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>CLOUDFLARE ANALYTICS API</span>
+      <span class="footer-sep">&middot;</span>
+      <span>NO COOKIES</span>
+      <span class="footer-sep">&middot;</span>
+      <span>SELF-HOSTED</span>
+      <span class="footer-sep">&middot;</span>
+      <span id="last-updated">LAST UPDATED &mdash;</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

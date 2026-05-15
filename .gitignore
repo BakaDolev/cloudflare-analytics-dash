@@ -1,0 +1,14 @@
+node_modules/
+.env
+data/
+.worker-secret.tmp
+
+# AI agent config files
+.cursorrules
+AGENTS.md
+CLAUDE.md
+CODEX.md
+GEMINI.md
+.claude/
+.cursor/
+*.code-workspace

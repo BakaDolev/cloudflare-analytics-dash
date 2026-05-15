@@ -1,0 +1,22 @@
+{
+  "name": "cloudflare-analytics-dash",
+  "version": "1.0.0",
+  "description": "Self-hosted Cloudflare analytics dashboard with Worker-based unique visitor tracking",
+  "main": "server.js",
+  "type": "module",
+  "author": "Dolev Hevroni",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BakaDolev/cloudflare-analytics-dash.git"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.21.0",
+    "sql.js": "^1.12.0"
+  }
+}
